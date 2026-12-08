@@ -129,7 +129,7 @@ input[type="date"]{
 .info{
   position: sticky; left: 0; z-index: 3; background: var(--c); align-self: stretch; border-radius: 1.0625rem 0 0 1.0625rem;
   display: grid; grid-template-columns: 2.875rem minmax(0, 1fr) auto; column-gap: 0.5rem; align-items: center;
-  padding: 0.75rem 2rem 0.75rem 0.75rem;
+  padding: 0.75rem 0.75rem 0.75rem 0.75rem;
 }
 .off{
   width: 2.625rem; height: 2.625rem; padding: 0; border: 0.0625rem solid var(--line); background: rgba(255,255,255,.05); cursor: pointer;
@@ -162,7 +162,7 @@ input[type="date"]{
 .dt{ color: var(--muted); font-size: 0.8125rem; margin-top: 0.125rem; }
 
 .rm{
-  position: absolute; top: 0.4375rem; right: 0.4375rem; width: 1.375rem; height: 1.375rem; padding: 0; border: 0; background: none;
+  position: absolute; top: 0.4375rem; left: 0.4375rem; width: 1.375rem; height: 1.375rem; padding: 0; border: 0; background: none;
   color: var(--muted); font-size: 1.125rem; line-height: 1; cursor: pointer; opacity: 0; border-radius: 0.4375rem;
 }
 .row:hover .rm, .rm:focus-visible{ opacity: 1; }
@@ -197,10 +197,6 @@ input[type="date"]{
   cursor: pointer; outline: none;
 }
 .layer:focus-visible .sel{ outline: 3px solid var(--accent-2); outline-offset: 3px; }
-.nowcol{
-  position: absolute; top: 0.5rem; bottom: 0.5rem; width: calc(100% / 24); left: calc(var(--n) * 100% / 24);
-  background: var(--now-fill); pointer-events: none; border-radius: 0.625rem;
-}
 .nowline{
   position: absolute; top: 0.5rem; bottom: 0.5rem; width: 0.125rem; margin-left: -0.0625rem; left: calc(var(--f) * 100%);
   background: var(--now); pointer-events: none; border-radius: 0.125rem; box-shadow: 0 0 0.625rem var(--now);
@@ -230,9 +226,10 @@ input[type="date"]{
   .info{
     grid-template-columns: 2.125rem minmax(0, 1fr);
     grid-template-areas: "off who" "off when";
-    padding: 0.625rem 1.5rem 0.625rem 0.5rem; row-gap: 0.1875rem; column-gap: 0.375rem;
+    padding: 0.625rem 0.5rem 0.625rem 0.5rem; row-gap: 0.1875rem; column-gap: 0.375rem;
   }
-  .off{ grid-area: off; width: 2.125rem; height: 2.125rem; font-size: 0.6875rem; align-self: start; margin-top: 0.125rem; }
+  .off{ grid-area: off; width: 2.125rem; height: 2.125rem; font-size: 0.6875rem; align-self: start; margin-top: 1rem; }
+  .rm{ top: 0.125rem; left: 0.125rem; }
   .off svg{ width: 1.0625rem; height: 1.0625rem; }
   .who{ grid-area: who; }
   .when{ grid-area: when; text-align: left; }
@@ -332,7 +329,6 @@ body.drag-active{ cursor: grabbing; user-select: none; -webkit-user-select: none
     <div class="board" id="board">
       <div id="rows"></div>
       <div class="layer" id="layer" tabindex="0" role="slider" aria-label="Selected hour" aria-valuemin="0" aria-valuemax="23" aria-valuenow="0">
-        <div class="nowcol" id="nowcol" hidden></div>
         <div class="nowline" id="nowline" hidden></div>
         <div class="ghost" id="ghost"></div>
         <div class="sel" id="sel"></div>
@@ -588,11 +584,10 @@ function rowHTML(c, h, s, n){
 }
 
 function updateNow(){
-  var col = $('#nowcol'), line = $('#nowline');
+  var line = $('#nowline');
   var n = Date.now(), s = start(), f = (n - s) / (24 * HOUR);
-  if(f < 0 || f >= 1){ col.hidden = true; line.hidden = true; return; }
-  col.hidden = false; line.hidden = false;
-  col.style.setProperty('--n', Math.floor((n - s) / HOUR));
+  if(f < 0 || f >= 1){ line.hidden = true; return; }
+  line.hidden = false;
   line.style.setProperty('--f', f);
 }
 
