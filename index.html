@@ -240,8 +240,8 @@ input[type="date"]{
 }
 
 h1.mark{ background: none; line-height: 0; margin: 0; }
-.brandlogo{ display: block; margin-left: 1.25rem; height: 5.5rem; width: auto; max-width: 100%; }
-@media (max-width: 720px){ .brandlogo{ height: 3.5rem; } }
+.brandlogo{ display: block; margin-left: 1.25rem; height: 4.95rem; width: auto; max-width: 100%; }
+@media (max-width: 720px){ .brandlogo{ height: 3.15rem; } }
 
 .wxr{ margin-top: 0.1875rem; line-height: 0; }
 .tzr{ margin-top: 0.3125rem; }
@@ -302,6 +302,46 @@ body.drag-active{ cursor: grabbing; user-select: none; -webkit-user-select: none
 .results .rn b{ font-size: 1rem; }
 .results .rt b{ font-family: var(--mono); font-size: 0.8125rem; font-weight: 700; color: var(--accent-2); white-space: nowrap; }
 .results small{ color: var(--muted); font-size: 0.8125rem; line-height: 1.3; }
+.cell.wk.day{ background: linear-gradient(180deg, #ffc9a4, #f6b48a); color: #4a2712; }
+.cell.wk.night{ background: #7a4f3e; color: #ffd9c2; }
+.daylbl{
+  display: inline-flex; align-items: center; justify-content: center; min-width: 8.5rem; height: 2.625rem; padding: 0 0.875rem;
+  margin-left: -0.0625rem; border: 0.0625rem solid var(--line); background: var(--ctl-bg); font-weight: 800; font-size: 1.0625rem; white-space: nowrap;
+}
+@media (max-width: 720px){ .daylbl{ flex: none; min-width: 7.5rem; } }
+.bottombar{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.875rem 1.25rem; margin-top: 1.25rem; }
+.bottombar .ctl{ height: 2.625rem; }
+.legend-br{ justify-content: flex-end; margin: 0; font-size: 1rem; }
+.legend-br i{ width: 1.125rem; height: 1.125rem; border: 0.0625rem solid rgba(255,255,255,.28); }
+@media (max-width: 720px){ .legend-br{ justify-content: flex-start; } }
+.bbleft{ display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.share{ gap: 0.5rem; font-weight: 700; border-radius: 0.6875rem; }
+.share svg{ width: 1.125rem; height: 1.125rem; }
+.sharebox{
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)); z-index: 60;
+  width: min(36rem, 94vw); padding: 0.875rem 1rem; background: #12172f; border: 0.0625rem solid var(--line);
+  border-radius: 1rem; box-shadow: 0 1rem 3rem rgba(0,0,0,.6);
+}
+.sharebox[hidden]{ display: none; }
+.sharemsg{ font-weight: 700; margin-bottom: 0.625rem; }
+.sharerow{ display: flex; gap: 0.625rem; }
+.sharerow input{
+  flex: 1; min-width: 0; height: 2.625rem; padding: 0 0.75rem; border: 0.0625rem solid var(--line); border-radius: 0.6875rem;
+  background: var(--ctl-bg); font-family: var(--mono); font-size: 0.8125rem;
+}
+.sharerow .ctl{ height: 2.625rem; }
+.toprow{ display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.75rem; }
+@media (max-width: 720px){ .toprow{ width: 100%; justify-content: flex-start; } }
+.bottombar .share{ height: 3.5rem; padding: 0 1.75rem; font-size: 1.25rem; gap: 0.75rem; border-radius: 0.875rem; }
+.bottombar .share svg{ width: 1.5rem; height: 1.5rem; }
+.top input[type="date"]::-webkit-calendar-picker-indicator{
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 2.5v4M16 2.5v4'/%3E%3C/svg%3E") center / contain no-repeat;
+  width: 1.25rem; height: 1.25rem; padding: 0; opacity: 1; transform: none;
+}
+.top input[type="date"]{ width: auto; min-width: 0; padding: 0 0.625rem; }
+.top input[type="date"]::-webkit-datetime-edit{ flex: none; padding: 0; }
+.top input[type="date"]::-webkit-datetime-edit-fields-wrapper{ padding: 0; }
+.top input[type="date"]::-webkit-calendar-picker-indicator{ margin-left: 0.125rem; margin-right: 0; }
 </style>
 </head>
 <body>
@@ -317,11 +357,18 @@ body.drag-active{ cursor: grabbing; user-select: none; -webkit-user-select: none
       <input type="text" id="q" placeholder="Add a city or country…" autocomplete="off" aria-label="Add a city" role="combobox" aria-expanded="false" aria-controls="results">
       <ul class="results" id="results" role="listbox" hidden></ul>
     </div>
-      <div class="group" role="group" aria-label="Date">
+      <div class="toprow">
+        <div class="group" role="group" aria-label="Clock format">
+        <button class="ctl" id="f12" type="button" aria-pressed="true">12-hour</button>
+        <button class="ctl" id="f24" type="button" aria-pressed="false">24-hour</button>
+      </div>
+        <div class="group" role="group" aria-label="Date">
       <button class="ctl step" id="prev" type="button" aria-label="Previous day">‹</button>
+      <span class="daylbl" id="dayName" aria-live="polite"></span>
       <input type="date" id="date" aria-label="Date in the home city">
       <button class="ctl step" id="next" type="button" aria-label="Next day">›</button>
     </div>
+      </div>
     </div>
   </header>
 
@@ -334,6 +381,28 @@ body.drag-active{ cursor: grabbing; user-select: none; -webkit-user-select: none
         <div class="sel" id="sel"></div>
       </div>
     </div>
+  </div>
+
+  <div class="bottombar">
+    <div class="bbleft">
+      <button class="ctl share" id="share" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+        Share this view
+      </button>
+    </div>
+    <div class="legend legend-br" aria-label="Colour key">
+    <span><i style="background:linear-gradient(180deg,#62bde6,var(--day))"></i>Day</span>
+    <span><i style="background:var(--night)"></i>Night</span>
+    <span><i style="background:linear-gradient(180deg,#ffc9a4,#f6b48a)"></i>Weekend</span>
+  </div>
+  </div>
+</div>
+
+<div class="sharebox" id="sharebox" role="dialog" aria-label="Share link" hidden>
+  <div class="sharemsg" id="sharemsg"></div>
+  <div class="sharerow">
+    <input type="text" id="shareurl" readonly aria-label="Share link">
+    <button class="ctl" id="shareclose" type="button">Close</button>
   </div>
 </div>
 
@@ -382,6 +451,10 @@ var OVR = {
 var MON = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 var MONT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 var HOUR = 3600000;
+/* skew = (time-server clock) minus (this device's clock), in ms. Zero until a sync succeeds. */
+var skew = 0;
+function nowMs(){ return Date.now() + skew; }
+var DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 /* ---------- time helpers ---------- */
 var fmtCache = new Map();
@@ -442,7 +515,7 @@ function fmtDiff(min){
 }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
 function norm(s){ return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
-function kindOf(h){ return (h >= 22 || h < 6) ? 'night' : 'day'; }
+function kindOf(h){ return (h >= 20 || h < 7) ? 'night' : 'day'; }
 
 /* ---------- state ---------- */
 /* Default cities. Home is the first entry. Each visitor's own changes (added or removed
@@ -458,7 +531,7 @@ var CITY_ORDER = [
   'Tokyo|Asia/Tokyo'
 ];
 var cities = [], homeId = '', h12 = true, animate = true;
-var viewYMD, sel, minOff = 0, live = true, dragging = false;
+var viewYMD, sel, minOff = 0, live = true, dragging = false, lastPick = 0, pinned = false;
 
 function byId(id){ return ALL.find(function(x){ return x.id === id; }); }
 function load(){
@@ -479,11 +552,12 @@ function load(){
   });
   if(!cities.length){ cities = CITY_ORDER.map(byId).filter(Boolean); }
   homeId = (saved && cities.some(function(c){ return c.id === saved.home; })) ? saved.home : cities[0].id;
+  h12 = saved && typeof saved.h12 === 'boolean' ? saved.h12 : true;
 }
 function save(){
   try{
     localStorage.setItem(STORE_KEY, JSON.stringify({
-      ids: cities.map(function(c){ return c.id; }), home: homeId, base: CITY_ORDER, v: 3
+      ids: cities.map(function(c){ return c.id; }), home: homeId, h12: h12, base: CITY_ORDER, v: 3
     }));
   }catch(e){}
 }
@@ -492,8 +566,9 @@ function start(){ return dayStart(home().tz, viewYMD); }
 function idxOf(){ var i = Math.floor((sel - start()) / HOUR); return Math.min(23, Math.max(0, i)); }
 function calcMinOff(){ return (((sel - start()) % HOUR) + HOUR) % HOUR; }
 
-function setIdx(i){ live = false; sel = start() + i * HOUR + minOff; render(); }
+function setIdx(i){ live = false; pinned = false; lastPick = Date.now(); sel = start() + i * HOUR + minOff; render(); }
 function setDate(ymd){
+  pinned = false; lastPick = Date.now();
   var i = idxOf(); viewYMD = ymd; sel = start() + i * HOUR + minOff; render();
 }
 function shiftDay(n){
@@ -501,7 +576,7 @@ function shiftDay(n){
   setDate([d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()]);
 }
 function goNow(){
-  live = true; sel = Date.now(); viewYMD = ymdOf(home().tz, sel); minOff = calcMinOff(); render();
+  live = true; sel = nowMs(); viewYMD = ymdOf(home().tz, sel); minOff = calcMinOff(); render();
 }
 function setHome(id){
   if(id === homeId){ return; }
@@ -557,7 +632,7 @@ function stripHTML(c, s){
       var n, u;
       if(h12){ n = (q.h % 12 || 12) + (q.mi ? ':' + pad(q.mi) : ''); u = q.h < 12 ? 'am' : 'pm'; }
       else { n = pad(q.h) + (q.mi ? ':' + pad(q.mi) : ''); u = '\u00a0'; }
-      out += '<div class="cell ' + kindOf(q.h) + '" title="' + title + '"><span class="n' + (n.length > 2 ? ' long' : '') + '">' + n + '</span><span class="u">' + u + '</span></div>';
+      out += '<div class="cell ' + kindOf(q.h) + ((q.wd === 'Sat' || q.wd === 'Sun') ? ' wk' : '') + '" title="' + title + '"><span class="n' + (n.length > 2 ? ' long' : '') + '">' + n + '</span><span class="u">' + u + '</span></div>';
     }
     prev = q;
   }
@@ -585,7 +660,7 @@ function rowHTML(c, h, s, n){
 
 function updateNow(){
   var line = $('#nowline');
-  var n = Date.now(), s = start(), f = (n - s) / (24 * HOUR);
+  var n = nowMs(), s = start(), f = (n - s) / (24 * HOUR);
   if(f < 0 || f >= 1){ line.hidden = true; return; }
   line.hidden = false;
   line.style.setProperty('--f', f);
@@ -595,6 +670,9 @@ function render(){
   if(dragging){ return; }
   var h = home(), s = start(), i = idxOf();
   dateEl.value = String(viewYMD[0]).padStart(4, '0') + '-' + pad(viewYMD[1]) + '-' + pad(viewYMD[2]);
+  $('#f12').setAttribute('aria-pressed', String(h12));
+  $('#f24').setAttribute('aria-pressed', String(!h12));
+  $('#dayName').textContent = DAYS[new Date(Date.UTC(viewYMD[0], viewYMD[1] - 1, viewYMD[2])).getUTCDay()];
   rowsEl.innerHTML = cities.map(function(c, n){ return rowHTML(c, h, s, n); }).join('');
   animate = false;
   selEl.style.setProperty('--i', i);
@@ -651,6 +729,8 @@ layer.addEventListener('keydown', function(e){
   else if(k === 'PageDown'){ e.preventDefault(); live = false; shiftDay(1); }
 });
 
+$('#f12').addEventListener('click', function(){ h12 = true; save(); render(); });
+$('#f24').addEventListener('click', function(){ h12 = false; save(); render(); });
 $('#prev').addEventListener('click', function(){ live = false; shiftDay(-1); });
 $('#next').addEventListener('click', function(){ live = false; shiftDay(1); });
 dateEl.addEventListener('change', function(){
@@ -754,7 +834,7 @@ function renderList(){
   }).slice(0, 8);
   act = (t && cur.length) ? 0 : -1;
   if(!cur.length){ listEl.innerHTML = '<li class="none">No matching city</li>'; return; }
-  var now = Date.now();
+  var now = nowMs();
   listEl.innerHTML = cur.map(function(c, n){
     var ab = abbr(c.tz, now), off = utcLabel(offsetMin(c.tz, now));
     var tag = /^(GMT|UTC)[+\-\u2212]/.test(ab) ? off : ab + ' \u00b7 ' + off;
@@ -784,16 +864,146 @@ listEl.addEventListener('mousedown', function(e){
   if(li){ pickCity(cur[+li.getAttribute('data-n')]); }
 });
 
+/* ---------- internet time sync ---------- */
+function parseIso(t){ return Date.parse(String(t).replace(/(\.\d{3})\d+/, '$1')); }
+function applySkew(){
+  if(live){ sel = nowMs(); viewYMD = ymdOf(home().tz, sel); minOff = calcMinOff(); render(); }
+  else { updateNow(); }
+}
+function syncTime(){
+  var sources = [
+    { url: 'https://worldtimeapi.org/api/timezone/Etc/UTC', kind: 'json' },
+    { url: (function(){ var u = location.href.split('#')[0]; return u + (u.indexOf('?') === -1 ? '?' : '&') + '_t=' + Date.now(); })(), kind: 'head' }
+  ];
+  var i = 0;
+  (function next(){
+    if(i >= sources.length){ return; }
+    var src = sources[i++];
+    var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = setTimeout(function(){ if(ctl){ ctl.abort(); } }, 4000);
+    var t0 = Date.now();
+    var opts = { cache: 'no-store' };
+    if(ctl){ opts.signal = ctl.signal; }
+    if(src.kind === 'head'){ opts.method = 'HEAD'; }
+    fetch(src.url, opts).then(function(r){
+      var t1 = Date.now();
+      clearTimeout(timer);
+      if(src.kind === 'json'){
+        return r.json().then(function(j){ return { ms: parseIso(j.utc_datetime), t1: t1 }; });
+      }
+      var d = r.headers.get('Date');
+      if(!d){ throw new Error('no date header'); }
+      var age = parseInt(r.headers.get('Age'), 10) || 0;
+      return { ms: Date.parse(d) + age * 1000 + 500, t1: t1 };
+    }).then(function(o){
+      if(!isFinite(o.ms)){ throw new Error('bad time'); }
+      skew = o.ms + (o.t1 - t0) / 2 - o.t1;
+      applySkew();
+    }).catch(function(){ clearTimeout(timer); next(); });
+  })();
+}
+
+/* ---------- share this exact view ---------- */
+function b64u(str){
+  var bytes = new TextEncoder().encode(str), bin = '';
+  for(var i = 0; i < bytes.length; i++){ bin += String.fromCharCode(bytes[i]); }
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function fromB64u(t){
+  t = t.replace(/-/g, '+').replace(/_/g, '/');
+  while(t.length % 4){ t += '='; }
+  var bin = atob(t), bytes = new Uint8Array(bin.length);
+  for(var i = 0; i < bin.length; i++){ bytes[i] = bin.charCodeAt(i); }
+  return new TextDecoder().decode(bytes);
+}
+function buildShareUrl(){
+  var o = { c: cities.map(function(c){ return c.id; }), h: homeId, f: h12 ? 12 : 24 };
+  if(!live){ o.d = viewYMD[0] + '-' + pad(viewYMD[1]) + '-' + pad(viewYMD[2]); o.i = idxOf(); }
+  return location.href.split('#')[0] + '#' + b64u(JSON.stringify(o));
+}
+function applyHash(){
+  var t = location.hash.replace(/^#/, '');
+  if(!t){ return false; }
+  var o;
+  try{ o = JSON.parse(fromB64u(t)); }catch(e){ return false; }
+  if(!o || !Array.isArray(o.c)){ return false; }
+  var list = [];
+  o.c.forEach(function(id){
+    var c = byId(id);
+    if(c && !list.some(function(x){ return x.id === id; })){ list.push(c); }
+  });
+  if(!list.length){ return false; }
+  cities = list;
+  homeId = list.some(function(c){ return c.id === o.h; }) ? o.h : list[0].id;
+  if(o.f === 12 || o.f === 24){ h12 = o.f === 12; }
+  live = true; pinned = false;
+  sel = nowMs(); viewYMD = ymdOf(home().tz, sel); minOff = calcMinOff();
+  if(typeof o.d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.d) && Number.isInteger(o.i) && o.i >= 0 && o.i <= 23){
+    live = false; pinned = true; lastPick = Date.now();
+    viewYMD = o.d.split('-').map(Number);
+    sel = start() + o.i * HOUR + minOff;
+  }
+  try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+  return true;
+}
+var shareTimer = 0;
+function showShare(url, copied){
+  var box = $('#sharebox'), inp = $('#shareurl');
+  inp.value = url;
+  $('#sharemsg').textContent = copied
+    ? 'Link copied. Anyone who opens it sees these cities in this order' + (live ? '.' : ', at this date and hour.')
+    : 'Copy this link to share this view.';
+  box.hidden = false;
+  clearTimeout(shareTimer);
+  if(copied){ shareTimer = setTimeout(function(){ box.hidden = true; }, 7000); }
+  else { inp.focus(); inp.select(); }
+}
+function legacyCopy(text){
+  try{
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    var ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  }catch(e){ return false; }
+}
+$('#share').addEventListener('click', function(){
+  var url = buildShareUrl();
+  if(navigator.share && window.matchMedia && window.matchMedia('(pointer: coarse)').matches){
+    navigator.share({ title: 'Time zone calculator', url: url }).catch(function(){});
+    return;
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(function(){ showShare(url, true); }, function(){ showShare(url, legacyCopy(url)); });
+  }else{
+    showShare(url, legacyCopy(url));
+  }
+});
+$('#shareclose').addEventListener('click', function(){ $('#sharebox').hidden = true; });
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ $('#sharebox').hidden = true; } });
+window.addEventListener('hashchange', function(){ if(applyHash()){ animate = true; render(); } });
+
 /* ---------- start ---------- */
 load();
-sel = Date.now();
-viewYMD = ymdOf(home().tz, sel);
-minOff = calcMinOff();
+if(!applyHash()){
+  sel = nowMs();
+  viewYMD = ymdOf(home().tz, sel);
+  minOff = calcMinOff();
+}
 render();
-setInterval(function(){
-  if(live){ sel = Date.now(); viewYMD = ymdOf(home().tz, sel); minOff = calcMinOff(); render(); }
+function tick(){
+  if(!live && !pinned && Date.now() - lastPick > 120000){ goNow(); }
+  else if(live){ sel = nowMs(); viewYMD = ymdOf(home().tz, sel); minOff = calcMinOff(); render(); }
   else { updateNow(); }
-}, 20000);
+}
+function scheduleTick(){
+  setTimeout(function(){ tick(); scheduleTick(); }, 60000 - (nowMs() % 60000) + 40);
+}
+scheduleTick();
+document.addEventListener('visibilitychange', function(){ if(!document.hidden){ tick(); } });
+syncTime();
+setInterval(syncTime, 600000);
 })();
 </script>
 </body>
